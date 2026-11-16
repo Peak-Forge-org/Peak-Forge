@@ -1,11 +1,5 @@
-// کل برنامه‌ی مربی Premium در یک فایل.
-// ابتدا ابزارها و داده‌ی مشترک (coach_pre_common.js)، سپس هر صفحه‌ی قبلی به‌صورت یک تابع بسته (IIFE)
-// تا متغیرهایش با بقیه تداخل نکند. در هر نما: $ و byId به idهای همان نما (با پیشوند) نگاه می‌کنند و
-// document.querySelectorAll → root.querySelectorAll (محدود به همان نما).
 const VIEWS = {};
 
-// ==================== مشترک: coach_pre_common.js ====================
-// ابزارها و داده‌ی نمونه‌ی مشترک بین صفحه‌های مربی
 const fa = (n, d = 0) =>
   Number(n).toLocaleString("fa-IR", {
     maximumFractionDigits: d,
@@ -27,7 +21,6 @@ function toast(msg) {
 
 const CATS = ["کاهش وزن", "حجم", "مبتدی"];
 
-// ورزشکاران زیرمجموعه (نمونه) — بعداً از بک‌اند
 const ATHLETES = [
   {
     id: 1,
@@ -100,9 +93,48 @@ const ATHLETES = [
     sessions: 9,
     pr: "پرس سرشانه ۴۵ کیلو",
   },
+  {
+    id: 8,
+    name: "زهرا کاظمی",
+    cat: "کاهش وزن",
+    adh: 74,
+    idle: 2,
+    wd: -1.1,
+    sessions: 10,
+    pr: "اسکوات ۵۰ کیلو",
+  },
+  {
+    id: 9,
+    name: "کیان بهرامی",
+    cat: "حجم",
+    adh: 88,
+    idle: 1,
+    wd: 0.6,
+    sessions: 13,
+    pr: "ددلیفت ۱۴۰ کیلو",
+  },
+  {
+    id: 10,
+    name: "ستاره امینی",
+    cat: "مبتدی",
+    adh: 62,
+    idle: 3,
+    wd: 0.2,
+    sessions: 7,
+    pr: "پرس سینه ۳۰ کیلو",
+  },
+  {
+    id: 11,
+    name: "بهنام شریفی",
+    cat: "حجم",
+    adh: 81,
+    idle: 1,
+    wd: 1.4,
+    sessions: 12,
+    pr: "اسکوات ۱۰۰ کیلو",
+  },
 ];
 
-// تنظیمات اعلان مربی (در صفحه‌ی پروفایل تغییر می‌کند)
 const DEFAULT_SETTINGS = {
   autoRemind: true,
   idleDays: 3,
@@ -126,14 +158,8 @@ function saveSettings(s) {
   } catch {}
 }
 
-// هویت کاربر فعلی در دایرکتوری (مربی: علی رضایی)
 const ME_ID = "c1";
 
-// ============================================================================
-// ماژول مشترک: دایرکتوری افراد، جست‌وجو، پروفایل، اعضای تالار، فروشگاه و سبد خرید
-// (یک کد برای ورزشکار و مربی؛ فقط ME_ID فرق می‌کند)
-// قانون: گفت‌وگوی شخصی فقط بین «مربی» و «ورزشکار» ممکن است (ورزشکار↔ورزشکار و مربی↔مربی نه).
-// ============================================================================
 const DIRECTORY = [
   // ---- مربیان ----
   {
@@ -419,6 +445,79 @@ const DIRECTORY = [
     medals: [{ t: "مدال طلا — پاورلیفتینگ", s: "خراسان · ۱۴۰۳" }],
   },
 ];
+// ---- ورزشکاران بیشتر برای پر شدن لیگ‌ها (۸ نفر در هر لیگ) ----
+[
+  ["a15", "c2", "رها", "فرهادی", "raha.farhadi", "اصفهان"],
+  ["a16", "c3", "سینا", "نادری", "sina.naderi", "مشهد"],
+  ["a17", "c2", "هدیه", "رحیمی", "hedieh.rahimi", "اصفهان"],
+  ["a18", "c3", "امید", "حسینی", "omid.hosseini", "مشهد"],
+  ["a19", "c2", "یاسمن", "کریمی", "yasaman.karimi", "اصفهان"],
+  ["a20", "c3", "ماهان", "زارعی", "mahan.zarei", "مشهد"],
+  ["a21", "c2", "نیلوفر", "عطایی", "niloofar.atayi", "اصفهان"],
+  ["a22", "c3", "آیدین", "صفری", "aydin.safari", "مشهد"],
+  ["a23", "c2", "پریسا", "مرادی", "parisa.moradi", "اصفهان"],
+  ["a24", "c3", "فرزاد", "جلالی", "farzad.jalali", "مشهد"],
+].forEach(([id, coach, first, last, em, city], i) => {
+  const years = 1 + (i % 6);
+  DIRECTORY.push({
+    id,
+    role: "athlete",
+    coach,
+    first,
+    last,
+    email: `${em}@example.com`,
+    city,
+    country: "ایران",
+    height: 160 + ((i * 3) % 25),
+    weight: 55 + ((i * 7) % 35),
+    years,
+    history: `${years} سال تمرین منظم`,
+    photo: "",
+    medals: [],
+  });
+});
+// ---- لیگ‌ها: هر ورزشکار بر اساس «دسته»اش در یک لیگ رقابت می‌کند؛ رتبه بر اساس XP ----
+const LEAGUES = [
+  { cat: "مبتدی", name: "لیگ مبتدی‌ها" },
+  { cat: "کاهش وزن", name: "لیگ کاهش وزن" },
+  { cat: "حجم", name: "لیگ حجم" },
+];
+const XP_PER_LEVEL = 1000;
+const levelOf = (xp) => Math.floor(xp / XP_PER_LEVEL) + 1;
+// [دسته، XP کل، XP این هفته] — داده‌ی نمونه
+const LEAGUE_SEED = {
+  a1: ["حجم", 7240, 280],
+  a5: ["حجم", 6120, 190],
+  a7: ["حجم", 5480, 230],
+  a9: ["حجم", 8030, 340],
+  a11: ["حجم", 4410, 120],
+  a12: ["حجم", 6670, 210],
+  a14: ["حجم", 9150, 400],
+  a24: ["حجم", 3880, 90],
+  a2: ["کاهش وزن", 6640, 220],
+  a4: ["کاهش وزن", 8120, 310],
+  a8: ["کاهش وزن", 6900, 150],
+  a13: ["کاهش وزن", 7410, 180],
+  a15: ["کاهش وزن", 7050, 260],
+  a16: ["کاهش وزن", 5980, 90],
+  a17: ["کاهش وزن", 4210, 120],
+  a18: ["کاهش وزن", 3330, 60],
+  a3: ["مبتدی", 1880, 110],
+  a6: ["مبتدی", 2960, 240],
+  a10: ["مبتدی", 2210, 130],
+  a19: ["مبتدی", 3420, 190],
+  a20: ["مبتدی", 1540, 70],
+  a21: ["مبتدی", 2750, 160],
+  a22: ["مبتدی", 980, 40],
+  a23: ["مبتدی", 2380, 150],
+};
+DIRECTORY.forEach((p) => {
+  if (p.role !== "athlete") return;
+  const sd = LEAGUE_SEED[p.id];
+  p.cat = sd ? sd[0] : null;
+  p.xp = sd ? sd[1] : 0;
+  p.wxp = sd ? sd[2] : 0;
+});
 const STORES = {
   c1: {
     name: "فروشگاه مربی علی",
@@ -520,6 +619,9 @@ SX.registerAthlete = (a) => {
     history: "",
     photo: "",
     medals: [],
+    cat: LEAGUES.some((l) => l.cat === a.cat) ? a.cat : null,
+    xp: 0,
+    wxp: 0,
   });
 };
 
@@ -594,6 +696,7 @@ const Sheet = (() => {
   let root,
     titleEl,
     body,
+    inner,
     backBtn,
     opener = null;
   const stack = [];
@@ -618,6 +721,8 @@ const Sheet = (() => {
     });
     bar.append(backBtn, titleEl, cb);
     body = h("div", "sx-body");
+    inner = h("div", "sx-in");
+    body.appendChild(inner);
     root.append(bar, body);
     document.body.appendChild(root);
     root.setAttribute("aria-labelledby", "sx-title-id");
@@ -627,8 +732,8 @@ const Sheet = (() => {
     const s = stack[stack.length - 1],
       y = keepScroll ? body.scrollTop : 0;
     titleEl.textContent = s.title;
-    body.innerHTML = "";
-    s.render(body);
+    inner.innerHTML = "";
+    s.render(inner);
     body.scrollTop = y;
     SX.updateBadges();
   }
@@ -723,6 +828,8 @@ SX.profile = (id) => {
       h("span", "sx-chip" + (p.role === "coach" ? " coach" : ""), roleLabel(p)),
     );
     if (p.id === ME_ID) chips.append(h("span", "sx-chip you", "شما"));
+    if (p.role === "athlete" && p.cat)
+      chips.append(h("span", "sx-chip", "لیگ " + p.cat));
     hero.append(
       nm,
       chips,
@@ -733,7 +840,7 @@ SX.profile = (id) => {
     if (canMessage(me, p)) {
       const b = h("button", "sx-btn primary");
       b.type = "button";
-      b.append(icon("messagered"), h("span", null, "ارسال پیام"));
+      b.append(icon("message"), h("span", null, "ارسال پیام"));
       b.addEventListener("click", () => SX.startChat(p.id));
       act.appendChild(b);
     }
@@ -743,6 +850,20 @@ SX.profile = (id) => {
       b.setAttribute("aria-label", "فروشگاه " + fullName(p));
       b.append(icon("store"), h("span", null, "فروشگاه"));
       b.addEventListener("click", () => SX.store(p.id));
+      act.appendChild(b);
+    }
+    if (me.role === "athlete" && p.role === "coach" && me.coach !== p.id) {
+      // انتخاب / جایگزینی مربی
+      const pend = SX.rel.pending(ME_ID);
+      const b = h(
+        "button",
+        "sx-btn",
+        me.coach ? "درخواست جایگزینی مربی" : "درخواست مربیگری",
+      );
+      b.type = "button";
+      b.disabled = !!pend;
+      if (pend) b.title = "ابتدا درخواست قبلی را لغو کنید";
+      b.addEventListener("click", () => SX.requestFlow(p.id));
       act.appendChild(b);
     }
     if (act.children.length) box.appendChild(act);
@@ -765,10 +886,19 @@ SX.profile = (id) => {
       row("سابقه‌ی ورزشی", p.history || "—"),
       row("ایمیل", p.id === ME_ID ? p.email : maskEmail(p.email)),
     );
-    if (p.role === "athlete" && p.coach)
+    if (p.role === "athlete")
       info.append(
-        row("مربی", fullName(personById(p.coach) || { first: "—", last: "" })),
+        row("مربی", p.coach ? fullName(personById(p.coach)) : "بدون مربی"),
       );
+    if (p.role === "athlete" && p.cat) {
+      const t = SX.leagueTable(p.cat, "total");
+      info.append(
+        row(
+          "لیگ",
+          `${p.cat} · رتبه‌ی ${fmtN(t.findIndex((r) => r.p.id === p.id) + 1)} از ${fmtN(t.length)} · سطح ${fmtN(levelOf(p.xp))}`,
+        ),
+      );
+    }
     box.appendChild(info);
     const mc = h("div", "sx-card");
     mc.appendChild(h("h3", null, "مدال‌ها و افتخارات"));
@@ -1062,7 +1192,7 @@ SX.search = (host) => {
         m.type = "button";
         m.setAttribute("aria-label", "ارسال پیام به " + fullName(p));
         m.title = "ارسال پیام";
-        const i = icon("messagered", "پیام");
+        const i = icon("message", "پیام");
         m.appendChild(i);
         m.addEventListener("click", (ev) => {
           ev.stopPropagation();
@@ -1093,10 +1223,716 @@ SX.search = (host) => {
   draw();
 };
 
+// ---------------------------- روابط مربی↔ورزشکار: درخواست / تأیید / تغییر / حذف ----------------------------
+// ذخیره در localStorage مشترک (دو برنامه‌ی هم‌مبدأ همدیگر را می‌بینند). TODO: جایگزینی با API بک‌اند
+SX.coachListeners = [];
+const RELKEY = "sx_relations_v1",
+  XPKEY = "sx_xp_v1";
+const jget = (k, d) => {
+  try {
+    const v = JSON.parse(localStorage.getItem(k));
+    return v == null ? d : v;
+  } catch {
+    return d;
+  }
+};
+const jset = (k, v) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {}
+};
+const relLoad = () => {
+  const r = jget(RELKEY, null);
+  return r && r.coach && r.requests ? r : { coach: {}, requests: [], seq: 0 };
+};
+const relSave = (r) => jset(RELKEY, r);
+const emitCoach = () => SX.coachListeners.forEach((f) => f());
+function applyRelations(silent) {
+  const r = relLoad();
+  DIRECTORY.forEach((p) => {
+    if (
+      p.role === "athlete" &&
+      Object.prototype.hasOwnProperty.call(r.coach, p.id)
+    )
+      p.coach = r.coach[p.id];
+  });
+  if (!silent) emitCoach();
+}
+function applyXP() {
+  const m = jget(XPKEY, {});
+  DIRECTORY.forEach((p) => {
+    if (m[p.id]) {
+      p.xp = m[p.id][0];
+      p.wxp = m[p.id][1];
+    }
+  });
+}
+applyRelations(true);
+applyXP();
+// قوانین: هر ورزشکار حداکثر یک مربی؛ حداکثر یک درخواست در انتظار؛ مربی فعلی را نمی‌شود دوباره درخواست داد؛
+// مربی جدید فقط با تأیید خودش جایگزین می‌شود (تا آن موقع مربی فعلی می‌ماند)؛ رد یا لغو چیزی را تغییر نمی‌دهد.
+SX.rel = {
+  pending: (aid) =>
+    relLoad().requests.find((q) => q.athlete === aid && q.status === "pending"),
+  incoming: (cid) =>
+    relLoad().requests.filter((q) => q.coach === cid && q.status === "pending"),
+  notice: (aid) =>
+    relLoad()
+      .requests.filter(
+        (q) =>
+          q.athlete === aid &&
+          !q.ack &&
+          (q.status === "accepted" || q.status === "rejected"),
+      )
+      .pop(),
+  request(aid, cid) {
+    const a = personById(aid),
+      c = personById(cid);
+    if (!a || a.role !== "athlete" || !c || c.role !== "coach")
+      return { ok: false, msg: "درخواست نامعتبر است." };
+    if (a.coach === cid)
+      return { ok: false, msg: "این مربی هم‌اکنون مربی شماست." };
+    const r = relLoad();
+    if (r.requests.some((q) => q.athlete === aid && q.status === "pending"))
+      return { ok: false, msg: "ابتدا درخواست قبلی را لغو کنید." };
+    r.requests.push({
+      id: ++r.seq,
+      athlete: aid,
+      coach: cid,
+      status: "pending",
+      at: Date.now(),
+      ack: false,
+    });
+    relSave(r);
+    emitCoach();
+    return { ok: true, msg: "درخواست ارسال شد." };
+  },
+  cancel(aid) {
+    const r = relLoad();
+    r.requests.forEach((q) => {
+      if (q.athlete === aid && q.status === "pending") q.status = "cancelled";
+    });
+    relSave(r);
+    emitCoach();
+    return { ok: true, msg: "درخواست لغو شد." };
+  },
+  accept(id, cid) {
+    const r = relLoad(),
+      q = r.requests.find((x) => x.id === id);
+    if (!q || q.status !== "pending" || q.coach !== cid)
+      return { ok: false, msg: "درخواست معتبر نیست." };
+    q.status = "accepted";
+    q.ack = false;
+    r.coach[q.athlete] = cid; // جایگزینی خودکار مربی قبلی
+    r.requests.forEach((x) => {
+      if (x !== q && x.athlete === q.athlete && x.status === "pending")
+        x.status = "cancelled";
+    });
+    relSave(r);
+    applyRelations();
+    return { ok: true, msg: "ورزشکار به لیست شما اضافه شد." };
+  },
+  reject(id, cid) {
+    const r = relLoad(),
+      q = r.requests.find((x) => x.id === id);
+    if (!q || q.status !== "pending" || q.coach !== cid)
+      return { ok: false, msg: "درخواست معتبر نیست." };
+    q.status = "rejected";
+    q.ack = false;
+    relSave(r);
+    emitCoach();
+    return { ok: true, msg: "درخواست رد شد." };
+  },
+  ack(id) {
+    const r = relLoad(),
+      q = r.requests.find((x) => x.id === id);
+    if (q) {
+      q.ack = true;
+      relSave(r);
+    }
+    emitCoach();
+  },
+  removeCoach(aid) {
+    const a = personById(aid);
+    if (!a || !a.coach)
+      return { ok: false, msg: "مربی‌ای برای حذف وجود ندارد." };
+    const r = relLoad();
+    r.coach[aid] = null;
+    relSave(r);
+    applyRelations();
+    return { ok: true, msg: "مربی حذف شد." };
+  },
+  coachRemove(aid, cid) {
+    const a = personById(aid);
+    if (!a || a.coach !== cid)
+      return { ok: false, msg: "این ورزشکار از ورزشکاران شما نیست." };
+    const r = relLoad();
+    r.coach[aid] = null;
+    relSave(r);
+    applyRelations();
+    return { ok: true, msg: "ورزشکار از لیست شما حذف شد." };
+  },
+};
+window.addEventListener("storage", (e) => {
+  if (e.key === RELKEY) applyRelations();
+  else if (e.key === XPKEY) {
+    applyXP();
+    emitCoach();
+  }
+});
+SX.hasPlan = () => personById(ME_ID).coach === "c1"; // نمونه: فقط برنامه‌ی مربی علی داخل برنامه موجود است
+
+SX.confirm = ({ title, lines, ok, danger, onOk }) =>
+  Sheet.push("confirm", title, (box) => {
+    const hero = h("div", "sx-hero");
+    hero.append(h("h1", "sx-name", title));
+    box.appendChild(hero);
+    const card = h("div", "sx-card");
+    const ul = h("ul", "sx-ul");
+    lines.forEach((t) => ul.appendChild(h("li", null, t)));
+    card.appendChild(ul);
+    box.appendChild(card);
+    const a = h("div", "sx-actions");
+    const yes = h("button", "sx-btn " + (danger ? "danger" : "primary"), ok);
+    yes.type = "button";
+    const no = h("button", "sx-btn", "انصراف");
+    no.type = "button";
+    yes.addEventListener("click", onOk);
+    no.addEventListener("click", () => Sheet.pop());
+    a.append(yes, no);
+    box.appendChild(a);
+  });
+SX.requestFlow = (cid) => {
+  const me = personById(ME_ID),
+    c = personById(cid),
+    cur = me.coach ? personById(me.coach) : null;
+  SX.confirm({
+    title: cur ? "درخواست جایگزینی مربی" : "درخواست مربیگری",
+    ok: "ارسال درخواست",
+    lines: cur
+      ? [
+          `درخواست شما برای ${fullName(c)} ارسال می‌شود.`,
+          `${fullName(cur)} تا زمانی که ${fullName(c)} درخواست را بپذیرد، مربی شما می‌ماند.`,
+          "پس از تأیید، مربی قبلی به‌طور خودکار جایگزین می‌شود و هر ورزشکار فقط یک مربی دارد.",
+        ]
+      : [
+          `درخواست شما برای ${fullName(c)} ارسال می‌شود.`,
+          "پس از تأیید مربی، برنامه‌ی تمرین و تغذیه را از او دریافت می‌کنید.",
+        ],
+    onOk() {
+      const res = SX.rel.request(ME_ID, cid);
+      notify(res.msg);
+      Sheet.closeAll();
+    },
+  });
+};
+SX.removeCoachFlow = () => {
+  const cur = personById(personById(ME_ID).coach);
+  SX.confirm({
+    title: "حذف مربی",
+    ok: "حذف مربی",
+    danger: true,
+    lines: [
+      `${fullName(cur)} از مربی بودن شما کنار می‌رود.`,
+      "برنامه‌ی تمرین و تغذیه‌ی او دیگر نمایش داده نمی‌شود.",
+      "از تالار گروهی مربی خارج می‌شوید و سابقه‌ی پیام‌ها بایگانی می‌ماند.",
+      "لیگ و امتیاز شما حفظ می‌شود و هر زمان می‌توانید مربی جدید انتخاب کنید.",
+    ],
+    onOk() {
+      const res = SX.rel.removeCoach(ME_ID);
+      notify(res.msg);
+      Sheet.closeAll();
+    },
+  });
+};
+SX.chooseCoach = () =>
+  Sheet.push("choose", "انتخاب مربی", (box) => {
+    const me = personById(ME_ID),
+      pend = SX.rel.pending(ME_ID);
+    box.appendChild(
+      h(
+        "p",
+        "sx-note",
+        me.coach
+          ? "برای تغییر مربی، مربی جدید را انتخاب کنید. تا زمان تأیید او، مربی فعلی شما می‌ماند."
+          : "مربی مورد نظرتان را انتخاب کنید؛ پس از تأیید او، برنامه‌ها را از او دریافت می‌کنید.",
+      ),
+    );
+    if (pend) {
+      const card = h("div", "sx-card");
+      card.append(
+        h(
+          "strong",
+          null,
+          `درخواست شما برای ${fullName(personById(pend.coach))} در انتظار تأیید است.`,
+        ),
+        h("p", "sx-note", "تا زمان پاسخ، درخواست دیگری نمی‌توانید بفرستید."),
+      );
+      const b = h("button", "sx-btn", "لغو درخواست");
+      b.type = "button";
+      b.addEventListener("click", () => {
+        SX.rel.cancel(ME_ID);
+        notify("درخواست لغو شد");
+        Sheet.refresh();
+      });
+      card.appendChild(b);
+      box.appendChild(card);
+      return;
+    }
+    const lab = h("label", "sx-input");
+    const inp = document.createElement("input");
+    inp.type = "search";
+    inp.placeholder = "جست‌وجوی نام یا ایمیل مربی…";
+    inp.setAttribute("aria-label", "جست‌وجوی مربی");
+    inp.autocomplete = "off";
+    lab.append(icon("search"), inp);
+    box.appendChild(lab);
+    const list = h("div", "sx-list");
+    box.appendChild(list);
+    const draw = () => {
+      list.innerHTML = "";
+      const q = normQ(inp.value);
+      const coaches = DIRECTORY.filter(
+        (p) =>
+          p.role === "coach" &&
+          p.id !== me.coach &&
+          (!q || normQ(fullName(p)).includes(q) || normQ(p.email).includes(q)),
+      );
+      if (!coaches.length)
+        list.appendChild(h("p", "sx-empty", "مربی‌ای پیدا نشد."));
+      coaches.forEach((c) => {
+        const card = h("div", "sx-card");
+        const top = h("div", "sx-row nohover");
+        top.tabIndex = 0;
+        top.setAttribute("role", "button");
+        top.dataset.profile = c.id;
+        const b = h("div", "sx-rowbody");
+        b.append(
+          h("strong", null, fullName(c)),
+          h("span", null, `${c.city || "—"} · ${fmtN(c.years)} سال سابقه`),
+        );
+        const tags = h("div", "sx-tags");
+        tags.append(
+          h(
+            "span",
+            "sx-chip",
+            `${fmtN(DIRECTORY.filter((a) => a.coach === c.id).length)} ورزشکار`,
+          ),
+        );
+        top.append(avatar(c), b, tags);
+        const btn = h(
+          "button",
+          "sx-btn primary",
+          me.coach ? "درخواست جایگزینی" : "ارسال درخواست",
+        );
+        btn.type = "button";
+        btn.addEventListener("click", () => SX.requestFlow(c.id));
+        card.append(top, btn);
+        list.appendChild(card);
+      });
+    };
+    inp.addEventListener("input", draw);
+    draw();
+  });
+// کارت «مربی من» در پروفایل ورزشکار
+SX.renderCoachCard = (box) => {
+  box.innerHTML = "";
+  const me = personById(ME_ID),
+    c = me.coach ? personById(me.coach) : null,
+    pend = SX.rel.pending(ME_ID),
+    nt = SX.rel.notice(ME_ID);
+  const head = h("div", "row-head");
+  head.appendChild(h("h2", null, "مربی من"));
+  box.appendChild(head);
+  if (nt) {
+    const b = h("div", "sx-banner " + nt.status);
+    b.appendChild(
+      h(
+        "span",
+        null,
+        nt.status === "accepted"
+          ? `درخواست شما پذیرفته شد؛ ${fullName(personById(nt.coach))} اکنون مربی شماست.`
+          : `درخواست شما برای ${fullName(personById(nt.coach))} رد شد.`,
+      ),
+    );
+    const ok = h("button", "sx-mini", "متوجه شدم");
+    ok.type = "button";
+    ok.addEventListener("click", () => SX.rel.ack(nt.id));
+    b.appendChild(ok);
+    box.appendChild(b);
+  }
+  const mk = (label, fn, cls, dis) => {
+    const b = h("button", "sx-mini " + (cls || ""), label);
+    b.type = "button";
+    b.disabled = !!dis;
+    b.addEventListener("click", fn);
+    return b;
+  };
+  if (c) {
+    const r = h("div", "sx-row nohover");
+    r.tabIndex = 0;
+    r.setAttribute("role", "button");
+    r.dataset.profile = c.id;
+    const b = h("div", "sx-rowbody");
+    b.append(
+      h("strong", null, fullName(c)),
+      h("span", null, `${c.city || "—"} · ${fmtN(c.years)} سال سابقه`),
+    );
+    r.append(avatar(c), b);
+    box.appendChild(r);
+  } else
+    box.appendChild(
+      h(
+        "p",
+        "sx-note",
+        "هنوز مربی ندارید. با انتخاب مربی، برنامه‌ی تمرین و تغذیه‌ی خود را از او دریافت می‌کنید.",
+      ),
+    );
+  if (pend) {
+    const b = h("div", "sx-banner pending");
+    b.appendChild(
+      h(
+        "span",
+        null,
+        `درخواست شما برای ${fullName(personById(pend.coach))} در انتظار تأیید است.`,
+      ),
+    );
+    b.appendChild(
+      mk("لغو درخواست", () => {
+        SX.rel.cancel(ME_ID);
+        notify("درخواست لغو شد");
+      }),
+    );
+    box.appendChild(b);
+  }
+  const act = h("div", "sx-mini-row");
+  if (c)
+    act.append(
+      mk("پیام", () => SX.startChat(c.id)),
+      mk("تغییر مربی", () => SX.chooseCoach(), "", pend),
+      mk("حذف مربی", () => SX.removeCoachFlow(), "danger"),
+    );
+  else act.append(mk("انتخاب مربی", () => SX.chooseCoach(), "primary", pend));
+  box.appendChild(act);
+  box.appendChild(
+    h(
+      "p",
+      "sx-note",
+      "هر ورزشکار در هر زمان فقط یک مربی دارد. تغییر مربی با تأیید مربی جدید انجام می‌شود.",
+    ),
+  );
+};
+// کارت «درخواست‌های همکاری» در پنل مربی
+SX.renderRequests = (box) => {
+  box.innerHTML = "";
+  const list = SX.rel.incoming(ME_ID);
+  const head = h("div", "row-head");
+  head.appendChild(h("h2", null, "درخواست‌های همکاری"));
+  head.appendChild(h("span", "badge", fmtN(list.length)));
+  box.appendChild(head);
+  if (!list.length) {
+    box.appendChild(h("p", "sx-note", "درخواست جدیدی وجود ندارد."));
+    return;
+  }
+  list.forEach((q) => {
+    const a = personById(q.athlete);
+    if (!a) return;
+    const r = h("div", "sx-row nohover");
+    r.tabIndex = 0;
+    r.setAttribute("role", "button");
+    r.dataset.profile = a.id;
+    const b = h("div", "sx-rowbody");
+    b.append(
+      h("strong", null, fullName(a)),
+      h(
+        "span",
+        null,
+        [
+          a.cat ? "دسته‌ی " + a.cat : "بدون دسته",
+          a.city,
+          a.coach && a.coach !== ME_ID ? "درخواست جایگزینی مربی" : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      ),
+    );
+    const acc = h("button", "sx-mini primary", "قبول"),
+      rej = h("button", "sx-mini", "رد");
+    acc.type = rej.type = "button";
+    acc.addEventListener("click", () => notify(SX.rel.accept(q.id, ME_ID).msg));
+    rej.addEventListener("click", () => notify(SX.rel.reject(q.id, ME_ID).msg));
+    r.append(avatar(a), b, acc, rej);
+    box.appendChild(r);
+  });
+};
+SX.renderNoPlan = (box) => {
+  box.innerHTML = "";
+  const me = personById(ME_ID),
+    c = me.coach && personById(me.coach);
+  box.appendChild(
+    h(
+      "strong",
+      null,
+      c
+        ? "مربی شما هنوز برنامه‌ای ثبت نکرده است"
+        : "بدون مربی برنامه‌ای ندارید",
+    ),
+  );
+  box.appendChild(
+    h(
+      "p",
+      "sx-note",
+      c
+        ? `${fullName(c)} به‌زودی برنامه‌ی تمرین و تغذیه‌ی شما را ثبت می‌کند. می‌توانید به او پیام بدهید.`
+        : "برنامه‌ی تمرین و تغذیه را مربی شما ثبت می‌کند. برای دریافت برنامه یک مربی انتخاب کنید.",
+    ),
+  );
+  const b = h(
+    "button",
+    "sx-btn primary",
+    c ? "ارسال پیام به مربی" : "انتخاب مربی",
+  );
+  b.type = "button";
+  b.setAttribute(c ? "data-chat-coach" : "data-choose-coach", "");
+  box.appendChild(b);
+};
+
+// ---------------------------- لیگ‌ها و امتیاز (XP) ----------------------------
+const leagueOf = (p) => LEAGUES.find((l) => l.cat === p.cat);
+const valOf = (p, scope) => (scope === "week" ? p.wxp : p.xp);
+SX.leagueTable = (cat, scope) =>
+  DIRECTORY.filter((p) => p.role === "athlete" && p.cat === cat)
+    .sort(
+      (a, b) =>
+        valOf(b, scope) - valOf(a, scope) ||
+        fullName(a).localeCompare(fullName(b), "fa"),
+    )
+    .map((p, i) => ({ p, rank: i + 1 }));
+SX.myLeague = (scope = "total") => {
+  const me = personById(ME_ID);
+  if (!me || me.role !== "athlete" || !leagueOf(me)) return null;
+  const table = SX.leagueTable(me.cat, scope),
+    i = table.findIndex((r) => r.p.id === ME_ID),
+    above = i > 0 ? table[i - 1].p : null;
+  return {
+    cat: me.cat,
+    name: leagueOf(me).name,
+    rank: i + 1,
+    size: table.length,
+    value: valOf(me, scope),
+    table,
+    above,
+    gap: above ? valOf(above, scope) - valOf(me, scope) : 0,
+  };
+};
+// هر تمرین ۱۰ XP و هر وعده‌ی غذایی ۵ XP (با برداشتن تیک، کم می‌شود)
+SX.awardXP = (d) => {
+  const me = personById(ME_ID);
+  if (!me || me.role !== "athlete") return;
+  me.xp = Math.max(0, me.xp + d);
+  me.wxp = Math.max(0, me.wxp + d);
+  const m = jget(XPKEY, {});
+  m[me.id] = [me.xp, me.wxp];
+  jset(XPKEY, m);
+};
+const rankChip = (n) =>
+  h("span", "sx-rank" + (n <= 3 ? " r" + n : ""), fmtN(n));
+function leagueRow(r, scope) {
+  const me = personById(ME_ID),
+    p = r.p;
+  const rw = h("div", "sx-row" + (p.id === ME_ID ? " mine" : ""));
+  rw.tabIndex = 0;
+  rw.setAttribute("role", "button");
+  rw.dataset.profile = p.id;
+  const body = h("div", "sx-rowbody");
+  body.append(
+    h("strong", null, fullName(p)),
+    h("span", null, `سطح ${fmtN(levelOf(p.xp))}`),
+  );
+  const tags = h("div", "sx-tags");
+  tags.append(h("strong", "sx-xp", `${fmtN(valOf(p, scope))} XP`));
+  if (p.id === ME_ID) tags.append(h("span", "sx-chip you", "شما"));
+  else if (me.role === "coach" && p.coach === ME_ID)
+    tags.append(h("span", "sx-chip you", "ورزشکار شما"));
+  rw.append(rankChip(r.rank), avatar(p), body, tags);
+  return rw;
+}
+SX.leagues = (initial) => {
+  const me = personById(ME_ID);
+  let cat = initial || (me.role === "athlete" && me.cat) || LEAGUES[0].cat,
+    scope = "total";
+  Sheet.push("leagues", "لیگ‌های رقابتی", (box) => {
+    const tabs = h("div", "sx-chips row");
+    LEAGUES.forEach((l) => {
+      const b = h(
+        "button",
+        "sx-fchip" + (l.cat === cat ? " on" : ""),
+        l.cat + (me.cat === l.cat ? " ★" : ""),
+      );
+      b.type = "button";
+      b.addEventListener("click", () => {
+        cat = l.cat;
+        Sheet.refresh();
+      });
+      tabs.appendChild(b);
+    });
+    const sc = h("div", "sx-chips row");
+    [
+      ["total", "کل امتیاز"],
+      ["week", "این هفته"],
+    ].forEach(([k, t]) => {
+      const b = h("button", "sx-fchip" + (k === scope ? " on" : ""), t);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        scope = k;
+        Sheet.refresh();
+      });
+      sc.appendChild(b);
+    });
+    box.append(tabs, sc);
+    const L = LEAGUES.find((l) => l.cat === cat),
+      table = SX.leagueTable(cat, scope);
+    const info = h("div", "sx-card");
+    info.appendChild(
+      h("h3", null, `${L.name} · ${fmtN(table.length)} ورزشکار`),
+    );
+    if (me.role === "athlete") {
+      if (me.cat === cat) {
+        const ml = SX.myLeague(scope);
+        info.append(
+          h(
+            "strong",
+            "sx-big",
+            `رتبه‌ی شما: ${fmtN(ml.rank)} از ${fmtN(ml.size)}`,
+          ),
+          h(
+            "span",
+            "sx-note",
+            ml.above
+              ? `${fmtN(ml.gap)} XP تا رتبه‌ی ${fmtN(ml.rank - 1)} (${fullName(ml.above)})`
+              : "شما در صدر این لیگ هستید.",
+          ),
+        );
+      } else
+        info.appendChild(
+          h(
+            "p",
+            "sx-note",
+            me.cat
+              ? `شما در «${leagueOf(me).name}» رقابت می‌کنید؛ این لیگ فقط برای مشاهده است.`
+              : "هنوز در هیچ لیگی نیستید.",
+          ),
+        );
+    } else {
+      const mine = table.filter((r) => r.p.coach === ME_ID);
+      info.appendChild(
+        h(
+          "p",
+          "sx-note",
+          mine.length
+            ? "ورزشکاران شما در این لیگ: " +
+                mine
+                  .map((r) => `${fullName(r.p)} (رتبه‌ی ${fmtN(r.rank)})`)
+                  .join("، ")
+            : "ورزشکاری از شما در این لیگ نیست.",
+        ),
+      );
+    }
+    info.appendChild(
+      h(
+        "p",
+        "sx-note",
+        "هر ورزشکار بر اساس دسته‌ی خود (مبتدی، کاهش وزن یا حجم) در یک لیگ رقابت می‌کند. امتیاز با انجام تمرین (۱۰ XP) و وعده‌ی غذایی (۵ XP) به‌دست می‌آید و هر ۱٬۰۰۰ XP یک سطح است.",
+      ),
+    );
+    box.appendChild(info);
+    const list = h("div", "sx-list");
+    table.forEach((r) => list.appendChild(leagueRow(r, scope)));
+    box.appendChild(list);
+  });
+};
+SX.renderLeagueCard = (box) => {
+  box.innerHTML = "";
+  const ml = SX.myLeague("total"),
+    head = h("div", "row-head"),
+    t = h("h2");
+  t.append(icon("trophy"), h("span", null, " لیگ من"));
+  head.appendChild(t);
+  if (ml) head.appendChild(h("span", "sx-chip", ml.name));
+  box.appendChild(head);
+  if (!ml)
+    box.appendChild(
+      h(
+        "p",
+        "sx-note",
+        "هنوز در هیچ لیگی نیستید. لیگ هر ورزشکار بر اساس دسته‌ی او (مبتدی، کاهش وزن یا حجم) تعیین می‌شود.",
+      ),
+    );
+  else {
+    const sum = h("div", "sx-lsum");
+    sum.append(
+      h("strong", null, `رتبه‌ی ${fmtN(ml.rank)} از ${fmtN(ml.size)}`),
+      h(
+        "span",
+        null,
+        ml.above
+          ? `${fmtN(ml.gap)} XP تا رتبه‌ی ${fmtN(ml.rank - 1)}`
+          : "شما در صدر لیگ هستید",
+      ),
+    );
+    box.appendChild(sum);
+    const rows = ml.table.slice(0, 3);
+    if (ml.rank > 3) rows.push(ml.table[ml.rank - 1]);
+    const list = h("div", "sx-list");
+    rows.forEach((r) => list.appendChild(leagueRow(r, "total")));
+    box.appendChild(list);
+  }
+  const b = h("button", "sx-btn wide", "مشاهده‌ی جدول لیگ‌ها");
+  b.type = "button";
+  b.addEventListener("click", () => SX.leagues());
+  box.appendChild(b);
+};
+SX.renderCoachLeagues = (box) => {
+  box.innerHTML = "";
+  const head = h("div", "row-head"),
+    t = h("h2");
+  t.append(icon("trophy"), h("span", null, " لیگ‌های رقابتی"));
+  head.append(t, h("span", "muted", "امتیاز ورزشکاران شما"));
+  box.appendChild(head);
+  LEAGUES.forEach((l) => {
+    const tb = SX.leagueTable(l.cat, "total"),
+      mine = tb.filter((r) => r.p.coach === ME_ID),
+      best = mine[0];
+    const r = h("div", "sx-row nohover");
+    r.tabIndex = 0;
+    r.setAttribute("role", "button");
+    r.addEventListener("click", () => SX.leagues(l.cat));
+    const b = h("div", "sx-rowbody");
+    b.append(
+      h("strong", null, l.name),
+      h(
+        "span",
+        null,
+        mine.length
+          ? `${fmtN(mine.length)} ورزشکار شما · بهترین: ${fullName(best.p)} (رتبه‌ی ${fmtN(best.rank)})`
+          : "ورزشکاری از شما در این لیگ نیست",
+      ),
+    );
+    const tags = h("div", "sx-tags");
+    tags.append(h("span", "sx-chip", `${fmtN(tb.length)} نفر`));
+    r.append(b, tags);
+    box.appendChild(r);
+  });
+  const btn = h("button", "sx-btn wide", "مشاهده‌ی جدول لیگ‌ها");
+  btn.type = "button";
+  btn.addEventListener("click", () => SX.leagues());
+  box.appendChild(btn);
+};
+
 // ---------------------------- میانبرهای data-attribute ----------------------------
 document.addEventListener("click", (e) => {
   const t = e.target.closest(
-    "[data-profile],[data-members],[data-store],[data-open-cart]",
+    "[data-profile],[data-members],[data-store],[data-open-cart],[data-choose-coach],[data-chat-coach],[data-leagues]",
   );
   if (!t) return;
   const inner = e.target.closest("button,a,input,select");
@@ -1105,6 +1941,11 @@ document.addEventListener("click", (e) => {
   if (t.dataset.profile) SX.profile(t.dataset.profile);
   else if (t.dataset.members) SX.members(t.dataset.members);
   else if (t.dataset.store) SX.store(t.dataset.store);
+  else if (t.hasAttribute("data-choose-coach")) SX.chooseCoach();
+  else if (t.hasAttribute("data-chat-coach"))
+    SX.startChat(personById(ME_ID).coach);
+  else if (t.hasAttribute("data-leagues"))
+    SX.leagues(t.dataset.leagues || undefined);
   else SX.cart();
 });
 document.addEventListener("keydown", (e) => {
@@ -1120,6 +1961,36 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("DOMContentLoaded", () => SX.updateBadges());
 if (document.readyState !== "loading") SX.updateBadges();
+
+// ---- پنل مربی: لیست ورزشکاران = ورزشکارانی که مربی‌شان «مربی فعلی» است (طبق ذخیره‌ی روابط) ----
+const ATH_CACHE = {};
+SX.syncAthletes = () => {
+  const mine = DIRECTORY.filter(
+    (p) => p.role === "athlete" && p.coach === ME_ID,
+  );
+  for (let i = ATHLETES.length - 1; i >= 0; i--)
+    if (!mine.some((p) => p.id === "a" + ATHLETES[i].id)) {
+      ATH_CACHE[ATHLETES[i].id] = ATHLETES[i];
+      ATHLETES.splice(i, 1);
+    }
+  mine.forEach((p) => {
+    const n = +p.id.slice(1);
+    if (!ATHLETES.some((a) => a.id === n))
+      ATHLETES.push(
+        ATH_CACHE[n] || {
+          id: n,
+          name: fullName(p),
+          cat: p.cat || "—",
+          adh: 0,
+          idle: 0,
+          wd: 0,
+          sessions: 0,
+          pr: "—",
+        },
+      );
+  });
+};
+SX.syncAthletes();
 
 // ==================== نما: chat ====================
 (function () {
@@ -1172,11 +2043,18 @@ if (document.readyState !== "loading") SX.updateBadges();
     { f: "c", t: "فردا ددلیفت سنگین داری، خوب بخواب.", time: "دیروز" },
   ];
 
+  const membersByCat = (cat) => [
+    ME_ID,
+    ...ATHLETES.filter((a) => cat === "all" || a.cat === cat).map(
+      (a) => "a" + a.id,
+    ),
+  ];
   const forums = [
     {
       id: 1,
       name: "گروه حجم",
-      members: ["c1", "a1", "a5", "a7"],
+      cat: "حجم",
+      members: membersByCat("حجم"),
       msgs: [
         { f: "c", t: "یادتون نره وزنه‌ها رو ثبت کنید.", time: "۸:۰۰" },
         { f: "s", s: "سارا", t: "رکورد جدید ددلیفتم ثبت شد!", time: "۱۰:۳۲" },
@@ -1185,7 +2063,8 @@ if (document.readyState !== "loading") SX.updateBadges();
     {
       id: 2,
       name: "گروه کاهش وزن",
-      members: ["c1", "a2", "a4"],
+      cat: "کاهش وزن",
+      members: membersByCat("کاهش وزن"),
       msgs: [
         {
           f: "c",
@@ -1252,6 +2131,7 @@ if (document.readyState !== "loading") SX.updateBadges();
           id: forums.length + 1,
           name,
           members: [ME_ID, ...pool.map((a) => "a" + a.id)],
+          cat: sel.value === "همه‌ی ورزشکاران" ? "all" : sel.value,
           msgs: [],
         };
         forums.push(nf);
@@ -1378,6 +2258,12 @@ if (document.readyState !== "loading") SX.updateBadges();
     render();
   }
   SX.chatHook = { openChat: openConv };
+  SX.coachListeners.push(() => {
+    SX.syncAthletes();
+    forums.forEach((f) => {
+      if (f.cat) f.members = membersByCat(f.cat);
+    });
+  }); // عضو شدن/خروج ورزشکار → اعضای تالار
 
   // هنگام نمایش نما، اگر گفت‌وگویی باز است پیام‌ها به آخر اسکرول شوند (وقتی نما پنهان بود اسکرول معنا نداشت)
   VIEWS.chat = {
@@ -1522,7 +2408,7 @@ if (document.readyState !== "loading") SX.updateBadges();
       mb.title = "پیام شخصی";
       mb.setAttribute("aria-label", "پیام شخصی به " + x.name);
       mb.innerHTML =
-        '<img class="sx-ic" src="./icons/messagered.svg" alt="پیام" />';
+        '<img class="sx-ic" src="./icons/message.svg" alt="پیام" />';
       mb.addEventListener("click", (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
@@ -1556,7 +2442,25 @@ if (document.readyState !== "loading") SX.updateBadges();
       a1.href = "#chat";
       const a2 = el("a", "btn ghost", "ارسال برنامه");
       a2.href = "#programs";
-      go.append(a1, a2);
+      const a3 = el("button", "btn ghost danger", "حذف ورزشکار");
+      a3.type = "button";
+      a3.addEventListener("click", () =>
+        SX.confirm({
+          title: "حذف ورزشکار",
+          ok: "حذف ورزشکار",
+          danger: true,
+          lines: [
+            `${x.name} از لیست ورزشکاران شما حذف می‌شود.`,
+            "برنامه‌ها و تالارهای شما برای او دیگر نمایش داده نمی‌شود.",
+            "او می‌تواند دوباره درخواست مربیگری بفرستد.",
+          ],
+          onOk() {
+            notify(SX.rel.coachRemove("a" + x.id, ME_ID).msg);
+            Sheet.closeAll();
+          },
+        }),
+      );
+      go.append(a1, a2, a3);
       body.appendChild(go);
       d.appendChild(body);
       box.appendChild(d);
@@ -1592,6 +2496,21 @@ if (document.readyState !== "loading") SX.updateBadges();
     renderList();
   });
 
+  // ---- درخواست‌های همکاری + لیگ‌ها + همگام‌سازی لیست با روابط (قبول/رد/حذف) ----
+  function renderExtras() {
+    SX.renderRequests($("requests"));
+    SX.renderCoachLeagues($("leagues"));
+  }
+  SX.coachListeners.push(() => {
+    SX.syncAthletes();
+    renderExtras();
+    renderStats();
+    renderAlerts();
+    renderFilters();
+    renderList();
+  });
+  SX.syncAthletes();
+  renderExtras();
   renderStats();
   renderAlerts();
   renderFilters();
@@ -1601,6 +2520,8 @@ if (document.readyState !== "loading") SX.updateBadges();
   VIEWS.athletes = {
     onShow() {
       Object.assign(settings, getSettings());
+      SX.syncAthletes();
+      renderExtras();
       renderStats();
       renderAlerts();
       renderFilters();

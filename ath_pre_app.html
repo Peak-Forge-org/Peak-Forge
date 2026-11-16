@@ -71,6 +71,7 @@
           />
           <button type="submit" class="send-btn" aria-label="ارسال">➤</button>
         </form>
+        <div class="nocoach"><strong>هنوز مربی ندارید</strong><p class="sx-note">برای گفت‌وگو با مربی، ابتدا یک مربی انتخاب کنید.</p><button type="button" class="sx-btn primary" data-choose-coach>انتخاب مربی</button></div>
       </section>
 
       <section class="panel" id="chat-forum">
@@ -106,6 +107,7 @@
           />
           <button type="submit" class="send-btn" aria-label="ارسال">➤</button>
         </form>
+        <div class="nocoach"><strong>هنوز مربی ندارید</strong><p class="sx-note">با انتخاب مربی، به تالار گروهی او می‌پیوندید.</p><button type="button" class="sx-btn primary" data-choose-coach>انتخاب مربی</button></div>
       </section>
 
       <section class="panel" id="chat-search"><div class="sx-host" id="chat-searchHost"></div></section>
@@ -121,6 +123,8 @@
         </div>
         <div class="week" id="exercise-week"></div>
       </section>
+
+      <button type="button" class="plan-btn" id="exercise-planBtn"><img class="sx-ic" src="./icons/calendar.svg" alt="" /><span>مشاهده‌ی کل برنامه‌ی تمرینی</span></button>
 
       <section class="card day-card" id="exercise-dayCard">
         <div class="ring-wrap">
@@ -168,9 +172,12 @@
           <span class="muted" id="exercise-programLeft"></span>
         </div>
       </section>
+      <section class="card nocoach" id="exercise-noCoach"></section>
     </main>
     <main id="view-diet" class="page view" hidden>
       <h1 class="title">برنامه‌ی غذایی امروز</h1>
+
+      <button type="button" class="plan-btn" id="diet-planBtn"><img class="sx-ic" src="./icons/calendar.svg" alt="" /><span>مشاهده‌ی کل برنامه‌ی غذایی</span></button>
 
       <section class="card progress-card">
         <div class="ring-wrap">
@@ -225,6 +232,7 @@
       </section>
 
       <section class="meals" id="diet-meals"></section>
+      <section class="card nocoach" id="diet-noCoach"></section>
     </main>
     <main id="view-user" class="page view" hidden>
       <section class="card head">
@@ -232,7 +240,7 @@
         <div class="head-info">
           <h1 id="user-fullName"></h1>
           <p class="muted" id="user-place"></p>
-          <p class="muted">مربی: <button type="button" class="link-btn" data-profile="c1">علی رضایی</button></p>
+          <p class="muted" id="user-coachLine"></p>
         </div>
         <span class="tag">Premium</span>
       </section>
@@ -250,6 +258,8 @@
         </div>
       </section>
 
+      <section class="card" id="user-coachCard"></section>
+
       <section class="card">
         <div class="row-head">
           <h2>سطح <span id="user-level"></span></h2>
@@ -259,10 +269,12 @@
         <div class="mini-stats">
           <div><strong id="user-streak"></strong><span>روز استمرار</span></div>
           <div><strong id="user-coins"></strong><span>سکه</span></div>
-          <div><strong id="user-rank"></strong><span>رتبه در جدول</span></div>
+          <div><strong id="user-rank"></strong><span>رتبه در لیگ</span></div>
         </div>
         <div class="badges" id="user-badges"></div>
       </section>
+
+      <section class="card" id="user-leagueCard"></section>
 
       <section class="card">
         <div class="row-head">
